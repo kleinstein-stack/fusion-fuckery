@@ -93,6 +93,14 @@ figure { margin: 0; min-width: 0; }
 .btn { display: inline-block; border: 0; border-radius: 8px; padding: 6px 11px; font-weight: 700; font-size: 13px; background: var(--accent); color: var(--accent-ink); text-decoration: none; cursor: pointer; }
 .final { height: 100%; background: var(--shade); display: grid; place-items: center; }
 .final img { width: 100%; height: 100%; object-fit: contain; cursor: zoom-in; display: block; }
+/* the artist's name in gold over their final art, as on the printed card (GoodDog Plain, loaded from the repo) */
+.final { container-type: inline-size; }
+.final .sigwrap { position: relative; width: 100%; }
+.final .sigwrap img { height: auto; }
+.sig { position: absolute; right: 1.5%; bottom: 3%; padding: 0 1%; white-space: nowrap; pointer-events: none;
+  font: 400 8.4cqw/1.15 "GoodDog Plain", "Comic Sans MS", cursive; transform: rotate(-9deg); transform-origin: 100% 100%;
+  background: linear-gradient(180deg, #fff3bf 0%, #f4cb4e 40%, #cf981d 72%, #946507 100%); -webkit-background-clip: text; background-clip: text;
+  color: transparent; -webkit-text-stroke: .21cqw rgba(66, 38, 0, .9); filter: drop-shadow(0 .3cqw .3cqw rgba(0, 0, 0, .6)); }
 .stamp { position: absolute; top: 8px; left: 8px; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; background: var(--done); color: var(--surface); padding: 3px 8px; border-radius: 6px; }
 .stamp.sketch { background: var(--wip); }
 .meta { font-size: 12px; color: var(--muted); margin-top: 6px; display: grid; gap: 4px; overflow-wrap: anywhere; }
@@ -421,7 +429,9 @@ function tile(c) {
     const v = versions[vi], f = el("div", "final"), art = new Image(); art.src = v.img; art.alt = `${v.alt ? "Alternative art" : "Art"} for ${c.n}`; art.loading = "lazy";
     art.addEventListener("click", () => lightbox(v.img, `${c.n}: ${st !== "done" ? "sketch" : v.alt ? "alternative art" : "final art"}`));
     art.addEventListener("error", () => f.replaceChildren(el("span", "linkish off", "The art can't be shown right now.")));
-    f.append(art);
+    if (st === "done" && v.credit && !isKlein(v.credit)) {   // the artist's name in gold, like on the card
+      const w = el("div", "sigwrap"); w.append(art, el("span", "sig", v.credit)); f.append(w); sigFont();
+    } else f.append(art);
     slot.replaceChildren(f, el("span", st === "done" ? "stamp" : "stamp sketch", st !== "done" ? "Sketch" : v.alt ? "Alt art" : "Art done"));
     credits.replaceChildren();
     if (v.credit) credits.append(el("span", null, (st === "done" ? (v.alt ? "Alt art by " : "Art by ") : "Sketch by ") + v.credit));
@@ -507,6 +517,48 @@ const RULE = { main: 30, fusion: 10, copies: 3, fuseFlux: 5 };   // rulebook sec
 let BY = null, INDEX = null, boardReady;
 const BOARD = new Promise(r => { boardReady = r; });   // resolves once the cards are in
 const cardImg = c => B.repo + "art/cards/" + c.s + ".jpg";
+// Approved final art on the board can be newer than the card pictures in the repo. The deck builder and the Decks page
+// draw it into the card's art window (the card editor's .art box: 40,80 665x460 on a 744 px card, rounded top
+// corners), with the artist's name in gold (not on Klein's own art), so new art shows the moment it's approved.
+const isKlein = s => /^\s*klein/i.test(s || "");
+const lh3 = (u, w) => { const m = /[?&]id=([-\w]{25,})/.exec(u || ""); return m ? `https://lh3.googleusercontent.com/d/${m[1]}=w${w}` : u; };   // Drive's image host, which lets the page draw it
+const boardArt = c => { const s = B && B.art && B.art[c.n]; return s && s.status === "done" && s.img ? { img: lh3(s.img, 800), credit: isKlein(s.credit) ? "" : (s.credit || "") } : null; };
+let sigFontP = null;
+const sigFont = () => sigFontP || (sigFontP = (async () => {
+  try { const f = new FontFace("GoodDog Plain", `url("${rawUrl("tools/templates/fonts/gooddog-plain/GOODDP__.TTF")}")`); await f.load(); document.fonts.add(f); } catch (e) {}
+})());
+const loadImg = src => new Promise((ok, no) => { const i = new Image(); i.crossOrigin = "anonymous"; i.onload = () => ok(i); i.onerror = () => no(new Error("image")); i.src = src; });
+function drawSig(g, text, k) {   // as the card editor's .art-credit: bottom right of the art, tilted, gold with a dark edge
+  const font = px => `${px}px "GoodDog Plain", "Comic Sans MS", cursive`;
+  let size = 56 * k; g.font = font(size);
+  const w = g.measureText(text).width, max = 310 * k; if (w > max) { size *= max / w; g.font = font(size); }
+  g.save(); g.translate(704 * k, 523 * k); g.rotate(-9 * Math.PI / 180); g.textAlign = "right"; g.textBaseline = "bottom";
+  const grad = g.createLinearGradient(0, -size, 0, 0);
+  [[0, "#fff3bf"], [.4, "#f4cb4e"], [.72, "#cf981d"], [1, "#946507"]].forEach(([at, col]) => grad.addColorStop(at, col));
+  g.shadowColor = "rgba(0,0,0,.6)"; g.shadowBlur = 2 * k; g.shadowOffsetY = 2 * k; g.fillStyle = grad; g.fillText(text, -6 * k, 0);
+  g.shadowColor = "transparent"; g.lineWidth = 1.4 * k; g.strokeStyle = "rgba(66,38,0,.9)"; g.strokeText(text, -6 * k, 0);
+  g.restore();
+}
+const COMP = new Map(), COMP_DONE = new Map();
+function composite(c) {   // the card picture with the board's art drawn in; null if the board has no final art for it
+  if (COMP.has(c.n)) return COMP.get(c.n);
+  const a = boardArt(c);
+  const p = !a ? Promise.resolve(null) : Promise.all([loadImg(cardImg(c)), loadImg(a.img), a.credit ? sigFont() : null]).then(([base, art]) => {
+    const cv = document.createElement("canvas"); cv.width = base.naturalWidth; cv.height = base.naturalHeight;
+    const g = cv.getContext("2d"), k = cv.width / 744, x = 40 * k, y = 80 * k, w = 665 * k, h = 460 * k, r = 34 * k;
+    g.drawImage(base, 0, 0);
+    g.save(); g.beginPath(); g.moveTo(x, y + h); g.lineTo(x, y + r); g.arcTo(x, y, x + r, y, r); g.lineTo(x + w - r, y); g.arcTo(x + w, y, x + w, y + r, r);
+    g.lineTo(x + w, y + h); g.closePath(); g.clip(); g.drawImage(art, x, y, w, h); g.restore();
+    if (a.credit) drawSig(g, a.credit, k);
+    const url = cv.toDataURL("image/jpeg", 0.92); COMP_DONE.set(c.n, url); return url;
+  }).catch(() => null);
+  COMP.set(c.n, p); return p;
+}
+const cardNow = c => COMP_DONE.get(c.n) || cardImg(c);   // the best picture there is right now
+function showCard(img, c) {   // the repo's card picture straight away, then the board's art once it's drawn in
+  img.src = cardNow(c);
+  if (!COMP_DONE.has(c.n) && boardArt(c)) img.addEventListener("load", () => composite(c).then(u => { if (u && img.src !== u) img.src = u; }), { once: true });
+}
 const isFusion = c => c.k === 0;
 const attrsOf = c => (c.at || "").split("/").map(s => s.trim().toLowerCase()).filter(Boolean);
 const fluxOf = c => { const n = parseInt(c.fl, 10); return isNaN(n) ? null : n; };
@@ -660,13 +712,13 @@ function openBuilder() {
   for (const c of cards) {
     const box = el("div", "pc"); box.style.setProperty("--fc", facVar(c.g));
     const add = el("button", "pc-add"); add.type = "button";
-    const img = new Image(); img.src = cardImg(c); img.alt = c.n; img.loading = "lazy"; img.width = 520; img.height = 726;
+    const img = new Image(); img.alt = c.n; img.loading = "lazy"; img.width = 520; img.height = 726; showCard(img, c);
     add.append(img); add.addEventListener("click", () => addCard(c));
     const badge = el("span", "count-badge"); badge.hidden = true;
     const btns = el("div", "pc-btns"), minus = el("button", "round", "−"), zoom = el("button", "round", "⤢");
     minus.type = zoom.type = "button"; minus.setAttribute("aria-label", "Take one " + c.n + " out"); zoom.setAttribute("aria-label", "Look at " + c.n + " up close");
     minus.addEventListener("click", () => setQty(c, (DK.cards[c.n] || 0) - 1));
-    zoom.addEventListener("click", () => lightbox(cardImg(c), c.n));
+    zoom.addEventListener("click", () => lightbox(cardNow(c), c.n));
     add.addEventListener("contextmenu", e => { e.preventDefault(); setQty(c, (DK.cards[c.n] || 0) - 1); });
     btns.append(minus, el("span", "pc-name", c.n), zoom);
     box.append(add, badge, btns); $("pool").append(box);
@@ -729,7 +781,8 @@ function updateDeck() {
     if (!rows.length) return;
     const h = el("p", "sub-h"); h.append(el("span", null, title), el("span", null, String(n))); list.append(h);
     for (const [c, q] of rows) {
-      const r = el("div", "drow"), th = el("div", "th"); th.style.backgroundImage = `url("${cardImg(c)}")`; th.title = c.n; th.addEventListener("click", () => lightbox(cardImg(c), c.n));
+      const r = el("div", "drow"), th = el("div", "th"); th.style.backgroundImage = `url("${cardNow(c)}")`; th.title = c.n; th.addEventListener("click", () => lightbox(cardNow(c), c.n));
+      if (!COMP_DONE.has(c.n)) composite(c).then(u => { if (u) th.style.backgroundImage = `url("${u}")`; });
       const nm = el("div", "nm"); nm.append(document.createTextNode(c.n), el("small", null, c.k === 1 ? `${c.fl} flux · ${c.at}` : c.k === 0 ? "Fusion" : TYPE(c.t)));
       const qty = el("div", "qty"), minus = el("button", "round", "−"), plus = el("button", "round", "+");
       minus.type = plus.type = "button"; minus.setAttribute("aria-label", "One less " + c.n); plus.setAttribute("aria-label", "One more " + c.n);
@@ -796,7 +849,7 @@ async function deckPdf() {
     btn.textContent = "Loading…";
     const { jsPDF } = await loadJsPdf();
     const uniq = [...new Set(list)], data = new Map(); let done = 0;
-    await Promise.all(uniq.map(c => imgData(cardImg(c)).then(d => data.set(c, d)).catch(() => {}).finally(() => { btn.textContent = `Cards ${++done}/${uniq.length}…`; })));
+    await Promise.all(uniq.map(c => composite(c).then(u => u || imgData(cardImg(c))).then(d => data.set(c, d)).catch(() => {}).finally(() => { btn.textContent = `Cards ${++done}/${uniq.length}…`; })));
     const doc = new jsPDF({ unit: "mm", format: "a4" }), W = 63, H = 88, X0 = (210 - 3 * W) / 2, Y0 = (297 - 3 * H) / 2;
     doc.setProperties({ title: DK.name || "Fusion Fuckery deck" });
     for (let i = 0; i < list.length; i++) {
@@ -858,7 +911,7 @@ function deckTile(d) {
   t.append(head, dots);
   const show = a.fus.length ? a.fus.map(([c]) => c) : a.main.map(([c]) => c);
   const strip = el("div", "strip");
-  show.slice(0, 5).forEach(c => { const i = new Image(); i.src = cardImg(c); i.alt = c.n; i.loading = "lazy"; i.title = c.n; i.addEventListener("click", () => lightbox(cardImg(c), c.n)); strip.append(i); });
+  show.slice(0, 5).forEach(c => { const i = new Image(); i.alt = c.n; i.loading = "lazy"; i.title = c.n; showCard(i, c); i.addEventListener("click", () => lightbox(cardNow(c), c.n)); strip.append(i); });
   if (show.length) t.append(strip);
   if (d.notes) t.append(el("p", "notes", d.notes));
   if (a.errors.length || a.warns.length || d.unknown.length) {
@@ -873,7 +926,7 @@ function deckTile(d) {
   more.addEventListener("click", () => {
     if (!full.childNodes.length) {
       const sec = (title, rows) => { if (!rows.length) return; full.append(el("p", "vgrid-h", `${title} (${rows.reduce((s, [, q]) => s + q, 0)})`)); const g = el("div", "vgrid");
-        for (const [c, q] of rows) { const v = el("div", "vc"), i = new Image(); i.src = cardImg(c); i.alt = c.n; i.loading = "lazy"; i.title = c.n; v.append(i, el("span", "count-badge", "×" + q)); v.addEventListener("click", () => lightbox(cardImg(c), c.n)); g.append(v); }
+        for (const [c, q] of rows) { const v = el("div", "vc"), i = new Image(); i.alt = c.n; i.loading = "lazy"; i.title = c.n; showCard(i, c); v.append(i, el("span", "count-badge", "×" + q)); v.addEventListener("click", () => lightbox(cardNow(c), c.n)); g.append(v); }
         full.append(g); };
       sec("Creatures", a.main.filter(([c]) => c.k === 1)); sec("Spells", a.main.filter(([c]) => c.k !== 1)); sec("Fusion Deck", a.fus);
     }

@@ -5,12 +5,16 @@ Form; the board shows each card's current look, stats, card text and art brief, 
 
 The site has six pages, picked from the tabs at the top:
 
-- **Art board:** the cards and their art, as above.
+- **Art board:** the cards and their art, as above. Other artists' final art carries their name in gold (GoodDog
+  Plain), as on the printed card.
 - **Deck builder:** build a deck by clicking cards. It enforces the deck rules (a Main Deck of exactly 30, a Fusion
   Deck of up to 10, at most 3 copies of a card, fusions only in the Fusion Deck, no cold-storage cards) and warns about
   fusions the deck's creatures can't make and Fluffy cards without a Claw Machine. Players can copy or download the
   list (in the card editor's format) or paste one in, and **Print & cut PDF (A4)** downloads every card of the deck at
   real size (63 x 88 mm, 9 to a page, cut marks in the margins), from the pictures in `art/cards/`. The deck in progress stays in that player's browser.
+  A card whose final art is approved on the board shows that art in the deck builder, the Decks page and the PDF straight
+  away: the page draws it into the card picture's art window, with the artist's name in gold (not on Klein's own art),
+  before the art is ever put into the card editor.
 - **Decks:** the players' decks you add to the Sheet's **Decks** tab, and the starter decks from `saves/decks.json`
   (a starter with cold-storage cards is left out). Each shows whether it's legal, its key cards, and every card on
   request, and can be loaded into the deck builder.
