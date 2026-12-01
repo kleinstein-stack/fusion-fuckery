@@ -521,7 +521,9 @@ const cardImg = c => B.repo + "art/cards/" + c.s + ".jpg";
 // draw it into the card's art window (the card editor's .art box: 40,80 665x460 on a 744 px card, rounded top
 // corners), with the artist's name in gold (not on Klein's own art), so new art shows the moment it's approved.
 const isKlein = s => /^\s*klein/i.test(s || "");
-const lh3 = (u, w) => { const m = /[?&]id=([-\w]{25,})/.exec(u || ""); return m ? `https://lh3.googleusercontent.com/d/${m[1]}=w${w}` : u; };   // Drive's image host, which lets the page draw it
+// The Drive image host, which lets the page draw the art. Apps Script strips comments when it serves this page, and it
+// cuts a URL inside a template string at its two slashes, so URLs here stay in plain double quotes.
+const lh3 = (u, w) => { const m = /[?&]id=([-\w]{25,})/.exec(u || ""); return m ? "https://lh3.googleusercontent.com/d/" + m[1] + "=w" + w : u; };
 const boardArt = c => { const s = B && B.art && B.art[c.n]; return s && s.status === "done" && s.img ? { img: lh3(s.img, 800), credit: isKlein(s.credit) ? "" : (s.credit || "") } : null; };
 let sigFontP = null;
 const sigFont = () => sigFontP || (sigFontP = (async () => {
