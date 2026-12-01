@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Card Editor</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Jost:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Jost:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=Mr+Dafoe&display=swap" rel="stylesheet">
 <style>
   :root {
     --bg: #0f1016; --panel: #1a1c26; --line: #2c2f3d; --text: #e8e9ef; --muted: #9a9db0;
@@ -106,6 +106,12 @@
     background: rgba(15,16,22,.82); color: #fff; box-shadow: 0 4px 14px rgba(0,0,0,.35); }
   .art-tools button:hover { background: var(--accent); }
   @media print { .art-tools { display: none; } }
+  /* another artist's art: their name in gold, signature style, over the bottom right of the art (saves/art-credits.json) */
+  .card .art-credit { position: absolute; right: 40px; bottom: 512px; z-index: 3; pointer-events: none; white-space: nowrap;
+    font: 400 56px/1.15 "Mr Dafoe", "Brush Script MT", cursive; padding: 0 6px; transform: rotate(-9deg); transform-origin: 100% 100%;
+    background: linear-gradient(180deg, #fff3bf 0%, #f4cb4e 40%, #cf981d 72%, #946507 100%); -webkit-background-clip: text; background-clip: text;
+    color: transparent; -webkit-text-stroke: 1.4px rgba(66, 38, 0, .9); filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .6));
+    -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 
   /* no type/faction line: the frame colour shows the card type. Attributes sit right under the divider. */
   .card .f-attr { position: absolute; left: 60px; top: 558px; width: 624px; text-align: center; font-size: 22px; color: #555; }
@@ -3159,6 +3165,7 @@ function cardEl(c) {
     const src = artSrc(c);
     art.innerHTML = (src ? `<img src="${encodeURI(src)}" alt="" loading="lazy">` : `<span>no art yet<br>drop an image here</span>`) +
       `<div class="art-tools"><button data-a="change">🖼 Change art</button>${src ? `<button data-a="reframe" title="Move or zoom the current art. It's already cut to the frame, so to get more of the picture back, use Change art with the original image.">✂ Reframe</button>` : ""}${ART_OVERRIDES[c.artKey] ? `<button data-a="reset" title="Go back to the art from the card PNGs">↺ Reset</button>` : ""}</div>`;
+    setCredit(card, c);
   };
   showArt(); c._showArt = showArt;
   art.addEventListener("click", e => {
@@ -3246,6 +3253,24 @@ function cardEl(c) {
 /* ---------- card art ---------- */
 let ART_OVERRIDES = {};   // card name -> art path, from saves/art-overrides.json (helper mode)
 const artSrc = c => artCache.get(c.id) || ART_OVERRIDES[c.artKey] || (window.CARD_ART || {})[c.artKey];
+// Art by other artists: card name -> { credit, art } (saves/art-credits.json). The name shows in gold only while the card
+// still uses that exact art file, so new art (or Klein's own) never carries someone else's name.
+let ART_CREDITS = {};
+const creditFor = c => { const e = ART_CREDITS[c.artKey]; return e && e.credit && e.art === artSrc(c) ? String(e.credit) : ""; };
+const CREDIT_MAX_W = 310, CREDIT_SIZE = 56;
+function fitCredit(el) {   // long names shrink so the signature stays in the corner
+  el.style.fontSize = ""; const w = el.scrollWidth;
+  if (w > CREDIT_MAX_W) el.style.fontSize = Math.floor(CREDIT_SIZE * CREDIT_MAX_W / w) + "px";
+}
+function setCredit(card, c) {
+  let el = card.querySelector(":scope > .art-credit"); const who = creditFor(c);
+  if (!who) { if (el) el.remove(); return; }
+  if (!el) { el = document.createElement("div"); el.className = "art-credit"; card.appendChild(el); }
+  el.textContent = who; fitCredit(el);
+  if (document.fonts) document.fonts.ready.then(() => fitCredit(el));
+}
+const creditsReady = fetch("saves/art-credits.json", { cache: "no-store" }).then(r => r.ok ? r.json() : {}).catch(() => ({}))
+  .then(j => { ART_CREDITS = (j && typeof j === "object") ? j : {}; cards.forEach(c => c._showArt && c._showArt()); });
 const ART_W = 1330, ART_H = 920;   // 2× the art box (665×460)
 
 // Frame a picture into the art box: a dialog where you drag it into place and zoom it. It opens at
@@ -3890,14 +3915,18 @@ const sameEpoch = s => ((s && s.epoch) || "") === DECK_EPOCH;
 let deckState = { decks: [{ name: "My deck", cards: {} }], current: 0, epoch: DECK_EPOCH };
 try { const s = JSON.parse(localStorage.getItem(DECK_KEY)); if (s && s.decks && s.decks.length && sameEpoch(s)) deckState = s; } catch {}
 function addMissingDecks(src) {
-  if (!src || !src.decks) return;
+  if (!src || !src.decks || !src.decks.length) return;   // nothing shared (e.g. right after a deck reset): keep "My deck"
   const blank = deckState.decks.length === 1 && !Object.keys(deckState.decks[0].cards).length;   // untouched "My deck"
   if (blank) { deckState = { decks: src.decks.map(d => ({ name: d.name, cards: { ...d.cards } })), current: 0, epoch: DECK_EPOCH }; return; }
   const have = new Set(deckState.decks.map(d => d.name));
   src.decks.filter(d => !have.has(d.name)).forEach(d => deckState.decks.push({ name: d.name, cards: { ...d.cards } }));
 }
 addMissingDecks(EMBEDDED_DECKS);
-const deck = () => deckState.decks[deckState.current];
+const deck = () => {   // always a deck: an empty list or a stale index would otherwise stop the cards from drawing
+  if (!deckState.decks.length) deckState.decks.push({ name: "My deck", cards: {} });
+  if (!deckState.decks[deckState.current]) deckState.current = 0;
+  return deckState.decks[deckState.current];
+};
 let deckSyncTimer = null;
 function saveDecks() {
   try { localStorage.setItem(DECK_KEY, JSON.stringify(deckState)); } catch {}
@@ -4071,6 +4100,7 @@ function staticCard(c) {
   const art = div("art", "");
   const src = artSrc(c);
   if (src) art.innerHTML = `<img src="${encodeURI(src)}" alt="">`;
+  setCredit(card, c);
   if (cat !== "Spell") {
     div("f-attr", c.data[COLS.attr]);
     div("f-desc", c.data[COLS.desc].trim());
@@ -5088,7 +5118,7 @@ function showRenderCard() {
 }
 if (RENDER_CARD) {   // without the helper, still use the custom art chosen in the editor
   const json = path => fetch(path, { cache: "no-store" }).then(r => r.ok ? r.json() : {}).catch(() => ({}));
-  Promise.all([json("saves/art-overrides.json"), RENDER_PLACEHOLDER ? json("saves/placeholder-art.json") : {}]).then(([m, ph]) => {
+  Promise.all([json("saves/art-overrides.json"), RENDER_PLACEHOLDER ? json("saves/placeholder-art.json") : {}, creditsReady]).then(([m, ph]) => {
     ART_OVERRIDES = { ...m, ...ART_OVERRIDES, ...ph }; showRenderCard();
   });
 }
