@@ -332,8 +332,7 @@ select { font: inherit; color: inherit; border: 1px solid var(--line); backgroun
     <h1>Play</h1>
     <p class="lede">A tabletop for two players on one computer. It keeps track of the zones, PHP, flux, gold and damage,
       works out who strikes first and checks fusion recipes; you do the card effects, like at a real table. The deck
-      you're building in the Deck builder is ready to pick for Player 1. <a id="playOpen" href="#" target="_blank" rel="noopener">Open it in its own tab</a>
-      for more room.</p>
+      you're building in the Deck builder is ready to pick for Player 1.</p>
   </header>
   <iframe id="playFrame" title="Fusion Fuckery tabletop" style="width:100%;height:86vh;border:0;border-radius:12px;background:#13161c"></iframe>
 </div>
@@ -639,7 +638,6 @@ function showView(v) {
 const PLAY_URL = "https://kleinstein-stack.github.io/fusion-fuckery/play.html";
 function openPlay() {
   const url = PLAY_URL + (Object.keys(DK.cards).length ? "#deck1=" + encodeURIComponent(JSON.stringify({ name: DK.name || "My deck", cards: DK.cards })) : "");
-  $("playOpen").href = url;
   if (!$("playFrame").getAttribute("src")) $("playFrame").src = url;
 }
 $("tabs").addEventListener("click", e => { const b = e.target.closest("button"); if (b) showView(b.dataset.v); });
@@ -905,11 +903,7 @@ function showRules(text) {
   rb.querySelectorAll("table").forEach(tb => { const w = doc.createElement("div"); w.className = "tscroll"; tb.replaceWith(w); w.append(tb); });
   const toc = $("toc"); toc.replaceChildren();
   rb.querySelectorAll("h2").forEach((h, i) => { h.id = "rules-" + i; const b = el("button", null, h.textContent); b.type = "button"; b.addEventListener("click", () => document.getElementById(h.id).scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })); toc.append(b); });
-  const lede = $("rulesLede"); lede.replaceChildren(document.createTextNode((rb.dataset.title || "The rulebook") + ". "));
-  if (rb.dataset.pdf) {   // the PDF's page on GitHub
-    const gh = B && B.repo.replace(/^https:\/\/raw\.githubusercontent\.com\/([^/]+)\/([^/]+)\/([^/]+)\//, "https://github.com/$1/$2/blob/$3/");
-    if (gh && /^https:\/\/github\.com\//.test(gh)) { const a = el("a", null, "Open the printable PDF"); a.href = gh + encodeURIComponent(rb.dataset.pdf); a.target = "_blank"; a.rel = "noopener"; lede.append(a, document.createTextNode(".")); }
-  }
+  $("rulesLede").replaceChildren(document.createTextNode((rb.dataset.title || "The rulebook") + "."));
   $("rulesBody").replaceChildren(document.adoptNode(rb));
   $("rulesState").hidden = true; $("rulesLayout").hidden = false;
 }
