@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Card Editor</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Jost:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=Mr+Dafoe&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Jost:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&display=swap" rel="stylesheet">
 <style>
   :root {
     --bg: #0f1016; --panel: #1a1c26; --line: #2c2f3d; --text: #e8e9ef; --muted: #9a9db0;
@@ -106,9 +106,11 @@
     background: rgba(15,16,22,.82); color: #fff; box-shadow: 0 4px 14px rgba(0,0,0,.35); }
   .art-tools button:hover { background: var(--accent); }
   @media print { .art-tools { display: none; } }
-  /* another artist's art: their name in gold, signature style, over the bottom right of the art (saves/art-credits.json) */
+  /* another artist's art: their name in gold, signature style, over the bottom right of the art (saves/art-credits.json).
+     GoodDog Plain is built into the page (tools/templates/fonts/gooddog-plain, freeware by Fonthead Design). */
+  @font-face { font-family: "GoodDog Plain"; src: url("__FONT_GOODDOG__") format("truetype"); font-display: block; }
   .card .art-credit { position: absolute; right: 40px; bottom: 512px; z-index: 3; pointer-events: none; white-space: nowrap;
-    font: 400 56px/1.15 "Mr Dafoe", "Brush Script MT", cursive; padding: 0 6px; transform: rotate(-9deg); transform-origin: 100% 100%;
+    font: 400 56px/1.15 "GoodDog Plain", "Comic Sans MS", cursive; padding: 0 6px; transform: rotate(-9deg); transform-origin: 100% 100%;
     background: linear-gradient(180deg, #fff3bf 0%, #f4cb4e 40%, #cf981d 72%, #946507 100%); -webkit-background-clip: text; background-clip: text;
     color: transparent; -webkit-text-stroke: 1.4px rgba(66, 38, 0, .9); filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .6));
     -webkit-print-color-adjust: exact; print-color-adjust: exact; }
