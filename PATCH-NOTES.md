@@ -6,6 +6,27 @@ renamed or reworded card is in there (open "cards reworded" to see the old and n
 (2026-10-06) the cards lived in a spreadsheet with its own versions, card lists v1 to v6; those are at the end, after
 the rulesets, because their numbers don't line up with the ruleset numbers.
 
+## 2026-12-06: fresh creatures
+
+**Rules**
+- **Fresh creatures can't attack.** A creature that arrived this turn is **fresh**: materialized from your hand, materialized or brought back by an effect, or returned by Unfuse. It can't attack until your next turn, but unlike a winded creature it **still hits back as normal** when it's attacked. Fusions arrive fresh and winded, as before. Taking control of a creature (Space Squid) doesn't make it fresh.
+- **Fresh and winded creatures can't be fused.** Neither can be a fusion splice, whether you're fusing or playing Shotgun Wedding.
+
+**Cards**
+- **Blood Ledger** costs 2 PHP at the start of each of your turns, whether you use it or not. Its search is now free: once per turn, and only if you want to.
+
+**Card changes**
+
+
+<details>
+<summary>1 card reworded (old and new text)</summary>
+
+- **Blood Ledger**
+  - Before: Pay 2 PHP: Search your deck for an 'Unholy' creature, show it to your opponent and put it into your hand. You can only use this effect of Blood Ledger once per turn.
+  - After: At the start of your turn, pay 2 PHP, whether you use this card or not. You can search your deck for an 'Unholy' creature, show it to your opponent and put it into your hand. You can only use this effect of Blood Ledger once per turn.
+
+</details>
+
 ## 2026-11-28
 
 **Rules**
