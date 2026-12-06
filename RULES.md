@@ -114,6 +114,12 @@ creatures deal 2 more combat damage to fusions. **The Flock is now The Feeble Fu
 creatures of any flux cost whose flux adds up to 7 or more, 6/16, with **Execute** (14.9). All saved decks, the starter decks included, were removed (the old ones are in
 `saves/versions/`).
 
+**2026-12-06:** **Fresh creatures** (9): a creature can't attack the turn it arrives (materialized from your hand or by
+an effect, brought back, or returned by Unfuse), but unlike a winded creature it hits back as normal when it's
+attacked. **Fresh and winded creatures can't be fusion splices** (13), whether for fusing or Shotgun Wedding.
+**Blood Ledger** costs 2 PHP at the start of each of your turns whether you use it or not, and its search is now free
+(still once per turn, and optional).
+
 ## 1. The Golden Rules
 
 1. **The card wins.** If a card's text contradicts this rulebook, do what the card says.
@@ -198,7 +204,7 @@ creatures of any flux cost whose flux adds up to 7 or more, 6/16, with **Execute
 | 2 | Reactor | Max flux +1 (not on your first turn), then refill. You may also **Feed** (a card from your hand to Oblivion: +1 flux this turn) or **Skip** (no +1 max flux, draw 1 card) (7). |
 | 3 | Start | Radiance bonuses from your last turn end → start-of-turn effects. |
 | 4 | Main 1 | In any order: materialize creatures, play spells, activate effects. **One fusion** (13). |
-| 5 | Battle | Attack (12). Nobody attacks on the first turn of the game, and fusions made this turn can't attack. |
+| 5 | Battle | Attack (12). Nobody attacks on the first turn of the game, and fresh creatures (9), fusions included, can't attack. |
 | 6 | Main 2 | Spells and effects. No natural materializing and no fusing. |
 | 7 | End | End-of-turn effects → discard down to 8 cards. |
 
@@ -209,10 +215,14 @@ creatures of any flux cost whose flux adds up to 7 or more, 6/16, with **Execute
 - **By effect** (Carrion The Dark Duchess, Claw Machine…): happens whenever the effect says, without paying flux. It
   still needs an empty lane.
 - "When materialized" effects trigger both ways.
-- **Only fusions can't attack the turn they arrive (2026-11-27).** A creature can attack the turn it's materialized or
-  brought back. A fusion arrives winded (13), so it waits until your next turn, and so do creatures that come back
-  winded from Unfuse. (From v4.3 until 2026-11-27 no creature could attack the turn it arrived.) Nobody attacks on the
-  first turn of the game.
+- **Fresh creatures can't attack (2026-12-06).** A creature is **fresh** for the rest of the turn it arrives on the
+  field: materialized from your hand, materialized or brought back by an effect (Microwave, Carrion The Dark Duchess,
+  Claw Machine, Fossil…), or returned by Unfuse. A fresh creature **can't attack**, but it isn't winded: it **hits back
+  as normal** when it's attacked (12). **Fresh and winded creatures can't be fusion splices** (13). A fusion arrives
+  fresh and winded, so it can neither attack nor hit back until your next turn. Taking control of a creature (Space
+  Squid) doesn't make it fresh: it changes sides, it doesn't arrive. Nobody attacks on the first turn of the game.
+  (From v4.3 until 2026-11-27 no creature could attack the turn it arrived; from 2026-11-27 until 2026-12-06 only
+  fusions and winded creatures had to wait.)
 
 ## 10. Spells
 
@@ -285,8 +295,8 @@ Chapel Guard and Seraphim Wall can still save it, as with any "destroy".
 
 ## 12. Combat
 
-1. In your Battle Phase, each of your creatures can **attack once per turn**, one attack at a time. A fusion can't attack
-   the turn it's made (9).
+1. In your Battle Phase, each of your creatures can **attack once per turn**, one attack at a time. A fresh creature,
+   one that arrived this turn (fusions included), can't attack (9).
 2. **Choose a target.** An attacker can hit the enemy creature **in front of it** or in **a lane next to it** (the
    middle lane reaches all three enemy lanes).
 3. **Direct attacks:** if nothing is in front of it, it may attack the **player** instead. Enemy creatures in the
@@ -306,7 +316,8 @@ Chapel Guard and Seraphim Wall can still save it, as with any "destroy".
    it's made (13). A winded creature **can't hit back when it's attacked**. It still stands in its lane, so an enemy
    in front of it still can't attack you directly, and its effects still work. Attacking is a choice: the creature
    that hits now can't defend itself on your opponent's turn. **Turn a winded creature sideways** to show it, and
-   stand it back up at the start of your next turn.
+   stand it back up at the start of your next turn. A **fresh** creature (9) isn't winded: it can't attack, but it
+   hits back as normal. **Neither fresh nor winded creatures can be fusion splices** (13, 2026-12-06).
    **Direct attacks (v4.5):** a winded creature in a lane next to an attacker that hits you directly **still hits it
    back**, but always **last**, after the attacker has hit you and after the other creatures hitting back, whatever
    its speed.
@@ -317,14 +328,15 @@ Fusions are the end goal: each one is stronger than an Ultra.
 
 - **Once per turn, in Main Phase 1, pay 2 flux to fuse.** Choose **2 creatures you control in lanes next to each
   other**, both with a printed cost of **5 or more flux**, that meet the recipe in {curly brackets} on a fusion in
-  your Fusion Deck. **Fusions count as 5+ flux**, so two fusions can be fused too (v4.5).
+  your Fusion Deck. **Fusions count as 5+ flux**, so two fusions can be fused too (v4.5). **Neither of them can be
+  fresh or winded** (9, 12; 2026-12-06): a creature that arrived this turn, or one that's winded, can't be fused.
 - Put the two creatures **under** the fusion card. They're now its **fusion splices**, not creatures. Put the fusion
   in either of their lanes; the other lane is free again.
 - **Damage carries over (v4.5).** The fusion arrives at its own printed stats, minus the damage its fusion splices
   had: a 4/5 and a 5/10 creature carry 1 + 5 = 6 damage, so a 26 HP fusion arrives at 20/26. If the damage is its HP
   or more, it's destroyed straight away.
-- **A new fusion is winded (v4.5).** It can't attack until your next turn (9), and it can't hit back until then
-  either (12).
+- **A new fusion is fresh and winded (v4.5).** It can't attack until your next turn (9), and it can't hit back until
+  then either (12).
 - **Fusion splices under a fusion.** Every card in the stack counts: fuse two fusions that each have 2 splices and the
   new one has 6 (the two fusions and their 4 splices). Fusion effects that say "for each fusion splice under this
   creature" count them all. **Banishing a fusion splice** sends one card from the stack to its owner's Oblivion; you
@@ -340,8 +352,8 @@ Fusions are the end goal: each one is stronger than an Ultra.
   splices. Only Melting Pot's owner can use it. (It used to let both players fuse creatures of any cost. Ritual Pit,
   which did this for Unholy creatures only, went into cold storage; it came back on 2026-11-27 as a removal Spell.)
 - **Shotgun Wedding (2026-11-26):** materialize a fusion from your Fusion Deck, its fusion splices taken from your field and
-  your hand, with **at least one from your field** (2026-11-27). They have to meet its recipe and the 5+ flux rule, as normal. It isn't fusing: it doesn't cost
-  the 2 flux and doesn't use up your fusion for the turn. The fusion goes in the lane of one of its splices from the field. It isn't winded and **can attack this turn**, but not your opponent directly. At the
+  your hand, with **at least one from your field** (2026-11-27), and none of them fresh or winded (2026-12-06). They have to meet its recipe and the 5+ flux rule, as normal. It isn't fusing: it doesn't cost
+  the 2 flux and doesn't use up your fusion for the turn. The fusion goes in the lane of one of its splices from the field. It isn't winded and **can attack this turn** (the card overrules fresh), but not your opponent directly. At the
   end of your turn it's destroyed, with its fusion splices (death effects trigger). Only 1
   Shotgun Wedding per turn.
 - **Recipes:** a card name means that exact card; an attribute ("any Holy creature") means any creature with it.
@@ -364,7 +376,8 @@ Fusions are the end goal: each one is stronger than an Ultra.
   the field at full HP (a fusion splice that is itself a fusion comes back with its own splices under it). Then the
   fusion's damage is **split evenly** between them, half each for the usual two (the bigger one takes an odd point),
   but it never takes one below 1 HP: a 2/30 fusion made of a 10 HP and a 7 HP creature comes back as 1/10 and 1/7.
-  If the fusion was winded, they're winded and can't attack this turn; otherwise they can. **Since 2026-11-27
+  They're **fresh**, so they can't attack this turn (2026-12-06; before, they could unless the fusion was winded),
+  and if the fusion was winded they're winded too. **Since 2026-11-27
   they're materialized** (from the fusion onto the field), so their "when materialized" effects trigger. They come back in the
   fusion's lane and your empty lanes; if there isn't room for all of them, the **fusion's owner** chooses which go to
   the Waste Repository instead (2026-11-26).
@@ -445,7 +458,7 @@ you play them early.
 ### 14.5 Fossil & Stampede (Dinos, v4.7)
 - **Fossil X:** "you may materialize this creature from your Waste Repository by banishing X other cards from your Waste
   Repository instead of paying its flux cost." It's a natural materialize: Main Phase 1, an empty lane, "when
-  materialized" triggers, and since 2026-11-27 it can attack this turn. It can't be combined with Blood
+  materialized" triggers, and it's fresh, so it can't attack this turn (2026-12-06; from 2026-11-27 it could). It can't be combined with Blood
   Price. The banished cards go to Oblivion, so every Fossil burns some of the fuel for the next one.
 - **Once per turn per card name (2026-11-26):** "You can only Fossil T-Rex once per turn" means one T-Rex a turn by
   Fossil, whichever copy. Archaeologist pays a Fossil cost, so it counts. TT-rex and Microwave don't use Fossil, so they
@@ -562,15 +575,15 @@ you play them early.
 | Starting PHP | 30. Restoring can't take you above 30; gaining can |
 | Main Deck / Fusion Deck | 30 / up to 10, max 3 copies |
 | Opening hand | 5. One free redraw if it has 0–1 creatures; mulligan only if both agree |
-| Arriving | Creatures can attack the turn they arrive; fusions can't (they're winded) |
+| Fresh | Arrived this turn (fusions too): can't attack, but hits back as normal. Can't be a fusion splice |
 | Draw per turn | 1 (first player skips their first) |
 | Flux | starts 3, +1 a turn, max 10. Second player +1 on their first turn |
 | Reactor Phase | +1 max flux and refill; or also Feed (a card to Oblivion: +1 flux this turn); or Skip (no +1, draw 1) |
 | Lanes / spell zones / field spells | 3 / 3 / 1 per player |
 | Speed | Printed 1–8, 4 is normal, no cap on changes. Faster strikes first; on a tie the attacker does |
-| Winded | Turn it sideways. A creature that attacked, or a fusion just made, can't hit back when attacked until your next turn. On a direct attack it still hits back, last |
-| Fusing | once per turn, 2 flux, two 5+ flux creatures (or fusions) in lanes next to each other. The fusion keeps their damage and is winded |
-| Unfuse | the splices come back at full HP and split the fusion's damage, never below 1 HP |
+| Winded | Turn it sideways. A creature that attacked, or a fusion just made, can't hit back when attacked until your next turn. On a direct attack it still hits back, last. Can't be a fusion splice |
+| Fusing | once per turn, 2 flux, two 5+ flux creatures (or fusions) in lanes next to each other, neither fresh nor winded. The fusion keeps their damage and is winded |
+| Unfuse | the splices come back fresh, at full HP, and split the fusion's damage, never below 1 HP |
 | Empty deck | lose 5 PHP for each draw you can't make |
 | Hand limit | 8 |
 | Complaint | −2 ATK each, no "once per turn" effects. Pay a 3 flux fine in your Main Phase to remove one |

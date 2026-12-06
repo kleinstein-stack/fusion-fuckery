@@ -381,7 +381,7 @@ Overclock,Spell,N/A,N/A,N/A,,"Feed the reactor: Send a card other than Overclock
 
 
 The warning lights are mostly decorative.",,,
-Blood Ledger,Continuous Spell,N/A,N/A,N/A,,"Pay 2 PHP: Search your deck for an 'Unholy' creature, show it to your opponent and put it into your hand. You can only use this effect of Blood Ledger once per turn.",Blood Demon,,
+Blood Ledger,Continuous Spell,N/A,N/A,N/A,,"At the start of your turn, pay 2 PHP, whether you use this card or not. You can search your deck for an 'Unholy' creature, show it to your opponent and put it into your hand. You can only use this effect of Blood Ledger once per turn.",Blood Demon,,
 You're FIRED!,Spell,N/A,N/A,N/A,,Deal 1 damage to a creature. It loses 2 Speed.,,,
 Melting Pot,Field Spell,N/A,N/A,N/A,,Banish a creature from your Waste Repository: Your next fusion this turn may use a creature that costs 3 or 4 flux as one of its fusion splices. You can only use this effect of Melting Pot once per turn.,,,
 Twisted Dimensions,Field Spell,N/A,N/A,N/A,,"Speed is reversed: the slower creature strikes first, and a tie still goes to the attacker. (This affects both players.)",,,

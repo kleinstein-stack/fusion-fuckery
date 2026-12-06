@@ -459,7 +459,7 @@ function startAttack(uid) {
   const f = find(uid), A = f.c, d = D(A.n), o = OPP(S.active);
   if (S.turn === 1) return toast("Nobody attacks on the first turn of the game.");
   if (A.attacked) return toast(`${d.name} has already attacked this turn.`);
-  if (d.kind === "fusion" && A.arrived === S.turn) return toast("A fusion can't attack the turn it's made (it's winded).");
+  if (A.arrived === S.turn) return toast(`${d.name} is fresh: it arrived this turn, so it can't attack until your next turn.`);
   const lanes = [f.k, ...NB[f.k]].filter(l => P(o).lanes[l]).map(l => ({ side: o, l, card: true }));
   const canFace = !P(o).lanes[f.k];
   setPrompt(`Choose what ${d.name} attacks${canFace ? " (or the player)" : ""}`, { lanes, player: canFace ? o : null }, t => {
@@ -494,15 +494,18 @@ function fuseDialog(uid) {
   if (!pairs.length && !mine.every(Boolean)) return toast("Fusing needs two of your creatures in lanes next to each other.");
   if (S.fusedTurn === S.turn) toast("You've already fused this turn (once per turn) — go ahead only if a card allows it.");
   dialog(`Fuse ${D(f.c.n).name}`, d => {
-    d.append(el("p", "note", `Pick the fusion. Green = the recipe fits. Fusing costs 2 flux (you have ${p.flux}) and needs creatures printed at 5+ flux unless the fusion says "any flux cost" or a card (Melting Pot) allows it.`));
+    d.append(el("p", "note", `Pick the fusion. Green = the recipe fits. Fusing costs 2 flux (you have ${p.flux}) and needs creatures printed at 5+ flux unless the fusion says "any flux cost" or a card (Melting Pot) allows it. Fresh creatures (ones that arrived this turn) and winded ones can't be fused.`));
     const big = c => D(c.n).kind === "fusion" || (D(c.n).flux || 0) >= 5;
+    const tired = c => c.arrived === S.turn || c.winded;   // fresh or winded: can't be a fusion splice
     const pick = el("div", "pick"), seen = new Set();
     for (const fc of p.fdeck) {
       if (seen.has(fc.n)) continue; seen.add(fc.n); const fd = D(fc.n), size = recipeSize(fd);
-      const mats = size === 3 ? (mine.every(Boolean) ? mine : null) : size === 0 ? [...pairs, ...(mine.every(Boolean) ? [mine] : [])].find(pr => recipeFits(fd, pr)) || null : pairs.find(pr => recipeFits(fd, pr));
+      const fit = list => list.find(pr => recipeFits(fd, pr) && !pr.some(tired)) || list.find(pr => recipeFits(fd, pr)) || null;
+      const mats = size === 3 ? (mine.every(Boolean) ? mine : null) : size === 0 ? fit([...pairs, ...(mine.every(Boolean) ? [mine] : [])]) : fit(pairs);
       const fits = !!mats && recipeFits(fd, mats), cheap = mats && !/any flux cost/i.test(fd.text) && !feeble(fd) && mats.some(c => !big(c));
+      const stale = mats && mats.some(tired);
       const it = el("div", "it" + (fits ? "" : " no")); it.append(cardSlot(fc, false));
-      it.append(el("div", "", fits ? (cheap ? "Fits, but a splice costs under 5" : "Recipe fits") : "Recipe doesn't fit"));
+      it.append(el("div", "", fits ? (stale ? "Fits, but a splice is fresh or winded" : cheap ? "Fits, but a splice costs under 5" : "Recipe fits") : "Recipe doesn't fit"));
       it.append(btn(fits ? "Fuse" : "Fuse anyway", () => {
         const use = mats || pairs[0]; if (!use) return toast("Not enough creatures for this fusion.");
         d.close(); act(() => {
@@ -511,7 +514,7 @@ function fuseDialog(uid) {
           fu.under = use; fu.dmg = carried; fu.winded = true; fu.arrived = S.turn; p.lanes[lane] = fu; p.flux -= 2; S.fusedTurn = S.turn;
           log(`${p.name} fuses ${use.map(c => D(c.n).name).join(" + ")} into ${fd.name} (2 flux)${carried ? `, keeping ${carried} damage` : ""}. It's winded.`);
         });
-      }, fits ? "primary" : ""));
+      }, fits && !stale ? "primary" : ""));
       pick.append(it);
     }
     if (!seen.size) pick.append(el("p", "note", "Your Fusion Deck is empty."));

@@ -96,16 +96,48 @@ if WEB:   # the art board styles it; data-pdf names the PDF next to the docx
     open(os.path.join(sys.argv[2], "rulebook.html"), "w", encoding="utf-8", newline="\n").write(
         f'<div class="rb" data-title="{esc(title)}" data-pdf="{esc(pdf)}">{"".join(out)}</div>\n')
     print("blocks:", len(out)); sys.exit()
-CSS = f"""@page {{ size: A4; margin: 20mm 20mm 18mm; @bottom-center {{ content: "{esc(title)}  ·  Page " counter(page); font: 8.5pt Arial, sans-serif; color: #888; }} }}
+# The PDF wears the Fusion Fuckery branding (as on the booster packs): a cover with the logo on the reactor texture, and
+# the logo's red and cyan with its spray-paint font (Rubik Spray Paint, OFL) inside. Everything up to the first section
+# heading (the title, the tagline and the intro) goes on the cover.
+T = os.path.join(os.path.dirname(os.path.abspath(__file__)), "templates")
+def b64(*p): return base64.b64encode(open(os.path.join(T, *p), "rb").read()).decode()
+first = next((i for i, b in enumerate(out) if b.startswith("<h2>")), 0)
+front, out = [b for b in out[:first] if not b.startswith("<h1>")], out[first:]
+edition = esc(title.replace("Fusion Fuckery", "").strip() or title)
+footer = esc(title.replace("Fusion Fuckery", "Fusion Fuckery™", 1))
+cover = (f'<section class="cover"><img class="logo" src="data:image/png;base64,{b64("brand", "logo.png")}" alt="Fusion Fuckery">'
+         f'<div class="edition">{edition}</div><div class="intro">{"".join(front)}<p class="maker">Purrramid Games™</p></div></section>')
+out = [b.replace("background:#E9E1F5", "background:#FFE3E5") for b in out]   # the docx's table header tint, in brand red
+# words too long for a narrow table column get a soft hyphen (headless Edge doesn't hyphenate on its own)
+out = [b.replace(">Continuous<", ">Contin&shy;uous<").replace(">Continuous ", ">Contin&shy;uous ") if b.startswith("<table") else b for b in out]
+# a line that leads into a diagram stays on the diagram's page, so a heading isn't left alone at the foot of a page
+out = [cover] + [b.replace('<p class="normal">', '<p class="normal keep">', 1)
+                 if b.startswith('<p class="normal">') and i + 1 < len(out) and out[i + 1].startswith('<p class="figure">') else b
+                 for i, b in enumerate(out)]
+RED, CYAN = "#E3000F", "#00D2E6"
+CSS = f"""@font-face {{ font-family: "Rubik Spray Paint"; src: url(data:font/ttf;base64,{b64("fonts", "rubik-spray-paint", "RubikSprayPaint-Regular.ttf")}); }}
+@page {{ size: A4; margin: 20mm 20mm 18mm; @bottom-center {{ content: "{footer}  ·  Purrramid Games™  ·  Page " counter(page); font: 8.5pt Arial, sans-serif; color: #888; }} }}
+@page :first {{ margin: 0; @bottom-center {{ content: none; }} }}
 html, body {{ margin: 0; background: #fff; }}
 body {{ font: 10.5pt/1.38 Arial, sans-serif; color: #1a1a1a; -webkit-print-color-adjust: exact; print-color-adjust: exact; }}
-h1 {{ text-align: center; color: #5B2A86; font-size: 26pt; margin: 0 0 4mm; }}
+.cover {{ position: relative; width: 210mm; height: 297mm; overflow: hidden; break-after: page; background: #8c8c8c url(data:image/jpeg;base64,{b64("brand", "reactor.jpg")}) center / cover; }}
+.cover::before {{ content: ""; position: absolute; inset: 7mm; border: 2.4mm solid {RED}; border-image: linear-gradient(180deg, {CYAN}, {RED}) 1; }}
+.cover .logo {{ position: absolute; left: 19mm; top: 24mm; width: 172mm; }}
+.cover .edition {{ position: absolute; left: 50%; top: 97mm; transform: translateX(-50%); white-space: nowrap; background: #fff; color: #111;
+  border: 1.4mm solid {RED}; box-shadow: -1.6mm -1.6mm 0 {CYAN}; padding: 2.5mm 9mm 3mm; font: 30pt "Rubik Spray Paint", Arial, sans-serif; }}
+.cover .intro {{ position: absolute; left: 22mm; right: 22mm; bottom: 24mm; background: #fff; border-left: 2.2mm solid {CYAN}; border-right: 2.2mm solid {RED}; padding: 7mm 10mm 5mm; }}
+.cover p.tagline {{ text-align: center; font: 25pt/1.15 "Rubik Spray Paint", Arial, sans-serif; margin: 0 0 4.5mm; }}
+.cover p.tagline s {{ color: {RED}; text-decoration-thickness: 0.7mm; }}
+.cover p.normal {{ text-align: center; font-size: 12.5pt; line-height: 1.5; margin: 0; }}
+.cover p.maker {{ text-align: right; font: italic bold 11pt Arial, sans-serif; color: #7a7a7a; margin: 5mm 0 0; }}
+h1 {{ text-align: center; color: {RED}; font-size: 26pt; margin: 0 0 4mm; }}
 p.tagline {{ text-align: center; font-weight: bold; font-size: 16pt; margin: 2mm 0 3mm; }}
-h2 {{ color: #5B2A86; font-size: 17pt; margin: 7mm 0 2.5mm; padding-bottom: 1mm; border-bottom: 0.4mm solid #B79BDB; break-after: avoid; }}
-h3 {{ color: #333; font-size: 13pt; margin: 5mm 0 1.5mm; break-after: avoid; }}
-p {{ margin: 0 0 2.2mm; }}
-ul, ol {{ margin: 0 0 2.5mm; padding-left: 7mm; }} li {{ margin: 0 0 1mm; }}
-p.example {{ background: #F3EEFA; border-left: 1.2mm solid #B79BDB; padding: 2mm 3mm; margin: 1mm 5mm 3mm; font-style: italic; }}
+h2 {{ font: 19pt "Rubik Spray Paint", Arial, sans-serif; color: {RED}; text-shadow: -0.5mm 0 0 {CYAN}; margin: 7mm 0 2.5mm; padding-bottom: 1.2mm;
+  border-bottom: 0.9mm solid {RED}; border-image: linear-gradient(90deg, {RED}, {CYAN}) 1; break-after: avoid; }}
+h3 {{ color: #B3000C; font-size: 13pt; margin: 5mm 0 1.5mm; break-after: avoid; }}
+p {{ margin: 0 0 2.2mm; }} p.keep {{ break-after: avoid; }}
+ul, ol {{ margin: 0 0 2.5mm; padding-left: 7mm; }} li {{ margin: 0 0 1mm; }} li::marker {{ color: {RED}; }}
+p.example {{ background: #E6FBFD; border-left: 1.2mm solid {CYAN}; padding: 2mm 3mm; margin: 1mm 5mm 3mm; font-style: italic; }}
 p.figure {{ text-align: center; margin: 2mm 0 1mm; break-after: avoid; }} p.figure img {{ max-width: 100%; }}
 p.caption {{ text-align: center; font-style: italic; color: #666; font-size: 9pt; margin-bottom: 4mm; }}
 table {{ width: 100%; border-collapse: collapse; margin: 1.5mm 0 4mm; table-layout: fixed; }}
